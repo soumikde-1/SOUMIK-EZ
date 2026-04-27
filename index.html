@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soumik's Gadget Zone - Pro Store</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #1a73e8; /* Changed from Yellow/Orange to Professional Blue */
+            --primary-hover: #1557b0;
+            --secondary: #05e5ed;
+            --accent: #ed0588;
+            --dark: #131921;
+            --dark2: #232f3e;
+            --bg: #f0f2f5;
+            --white: #ffffff;
+            --text: #0f1111;
+            --text-light: #565959;
+            --success: #00b894;
+            --danger: #d63031;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+        
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background: var(--dark);
+            color: white;
+            padding: 12px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .navbar .logo {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .navbar .logo i { font-size: 30px; color: var(--secondary); }
+        .navbar .search-box {
+            flex: 1;
+            max-width: 600px;
+            display: flex;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--primary);
+        }
+        .navbar .search-box input {
+            flex: 1;
+            padding: 12px 18px;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+        }
+        .navbar .search-box button {
+            background: var(--primary);
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            cursor: pointer;
+            width: auto;
+            font-size: 16px;
+            border-radius: 0;
+            margin: 0;
+            box-shadow: none;
+            transition: 0.3s;
+        }
+        .navbar .search-box button:hover { background: var(--primary-hover); }
+        .navbar .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .navbar .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            transition: 0.3s;
+        }
+        .navbar .nav-links a:hover { color: var(--primary); }
+        .navbar .nav-links a span:first-child { font-size: 11px; color: #ccc; }
+        .navbar .nav-links a span:last-child { font-weight: 700; font-size: 14px; }
+        .navbar .nav-links a i { font-size: 24px; }
+        .cart-badge {
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 12px;
+            font-weight: 700;
+            position: relative;
+            top: -10px;
+            right: 6px;
+        }
+        
+        /* ===== SUB-NAV ===== */
+        .sub-nav {
+            background: var(--dark2);
+            color: white;
+            padding: 10px 25px;
+            display: flex;
+            gap: 22px;
+            font-size: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .sub-nav a {
+            color: #ddd;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 0;
+        }
+        .sub-nav a:hover { color: var(--primary); border-bottom: 2px solid var(--primary); }
+        
+        /* ===== CONTAINER ===== */
+        .container { max-width: 1500px; margin: 0 auto; padding: 25px; }
+        
+        /* ===== SECTION TITLE ===== */
+        .section-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin: 25px 0 20px;
+            color: var(--text);
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .section-title i { color: var(--primary); }
+        
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-block;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.3s;
+            font-family: 'Poppins', sans-serif;
+            width: 100%;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.15); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: var(--secondary); color: var(--dark); }
+        .btn-secondary:hover { background: #04cbd3; }
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-accent:hover { background: #d4047a; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-dark { background: var(--dark2); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-small { padding: 8px 16px; width: auto; font-size: 13px; border-radius: 8px; }
+        
+        /* ===== AUTH BOX ===== */
+        .auth-box {
+            background: var(--white);
+            padding: 35px 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            max-width: 420px;
+            margin: 40px auto;
+            text-align: center;
+            border-top: 4px solid var(--primary);
+        }
+        .auth-box h2 { margin-bottom: 20px; font-weight: 800; color: var(--dark); }
+        .auth-box h3 { margin-bottom: 18px; font-weight: 700; color: var(--dark); }
+        .auth-box input, .auth-box textarea, .auth-box select {
+            width: 100%;
+            padding: 14px 18px;
+            margin: 8px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .auth-box input:focus, .auth-box textarea:focus { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 4px rgba(26,115,232,0.12);
+        }
+        
+        .hidden { display: none !important; }
+        
+        /* ===== PRODUCT GRID ===== */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 22px;
+        }
+        .card {
+            background: var(--white);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            transition: 0.4s;
+            position: relative;
+            border: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+        .image-slider {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            width: 100%;
+            height: 280px;
+            background: #fafafa;
+        }
+        .image-slider::-webkit-scrollbar { height: 4px; }
+        .image-slider::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+        .image-slider img {
+            flex: 0 0 100%;
+            height: 100%;
+            scroll-snap-align: start;
+            object-fit: contain;
+            padding: 20px;
+        }
+        .card-body { padding: 18px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-body h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card-body .price {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 10px;
+        }
+        .card-body .price .original {
+            font-size: 14px;
+            color: var(--text-light);
+            text-decoration: line-through;
+            font-weight: 400;
+            margin-left: 6px;
+        }
+        
+        /* ===== CART ===== */
+        .cart-container { display: flex; gap: 30px; flex-wrap: wrap; }
+        .cart-items { flex: 2; min-width: 300px; }
+        .cart-summary { flex: 1; min-width: 280px; }
+        .cart-item {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            border: 1px solid #eee;
+            transition: 0.3s;
+        }
+        .cart-item:hover { border-color: var(--primary); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .cart-item img { width: 120px; height: 120px; object-fit: contain; border-radius: 10px; background: #f8f8f8; }
+        .cart-item-info { flex: 1; }
+        .cart-item-info h4 { font-size: 16px; margin-bottom: 4px; }
+        .cart-item-info .price { font-size: 20px; color: var(--accent); font-weight: 700; }
+        .summary-box {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 28px;
+            border: 1px solid #eee;
+            position: sticky;
+            top: 100px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+        .summary-box h3 { margin-bottom: 16px; font-size: 20px; color: var(--dark); }
+        .summary-row { display: flex; justify-content: space-between; margin: 10px 0; font-size: 14px; }
+        .summary-row.total { 
+            font-size: 22px; font-weight: 800; 
+            border-top: 2px solid var(--primary); 
+            padding-top: 14px; margin-top: 14px;
+            color: var(--accent);
+        }
+        
+        /* ===== ADDRESS ===== */
+        .address-card {
+            background: var(--white);
+            border: 2px solid #eee;
+            border-radius: 14px;
+            padding: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            margin-bottom: 14px;
+        }
+        .address-card:hover { border-color: var(--primary); }
+        .address-card.selected { 
+            border-color: var(--primary); 
+            background: #f0f7ff;
+            box-shadow: 0 4px 15px rgba(26,115,232,0.15);
+        }
+        .address-card .name { font-weight: 700; font-size: 16px; color: var(--dark); }
+        .address-card .addr { color: var(--text-light); font-size: 14px; margin: 4px 0; }
+        .address-card .phone { color: var(--text-light); font-size: 13px; }
+        
+        /* ===== PAYMENT ===== */
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 20px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .payment-option.selected { 
+            border-color: var(--primary); 
+            background: #f0f7ff;
+        }
+        .payment-option input[type="radio"] { 
+            accent-color: var(--primary); 
+            width: 20px; 
+            height: 20px;
+            margin: 0;
+        }
+        .payment-option i { font-size: 28px; width: 44px; text-align: center; }
+        .payment-option span { font-weight: 600; font-size: 15px; }
+        
+        /* ===== ORDERS ===== */
+        .order-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 18px;
+            border: 1px solid #eee;
+            transition: 0.3s;
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #f0f0f0;
+            gap: 10px;
+        }
+        .order-status {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .status-placed { background: #e8f0fe; color: #1a73e8; }
+        .status-shipped { background: #fef7e0; color: #e37400; }
+        .status-delivered { background: #e6f4ea; color: #1e8e3e; }
+        .status-cancelled { background: #fce8e6; color: #d93025; }
+        
+        /* ===== TABLES ===== */
+        table { width: 100%; background: var(--white); border-radius: 12px; overflow: hidden; margin-top: 20px; border-collapse: collapse; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        th, td { padding: 16px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        th { background: var(--dark2); color: white; font-weight: 600; }
+        tr:hover td { background: #fafafa; }
+        
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(6px);
+        }
+        .modal-content {
+            background: var(--white);
+            padding: 35px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .modal-content h3 { margin-bottom: 16px; font-size: 22px; color: var(--dark); }
+        .modal-content input {
+            width: 100%; padding: 14px 18px; margin: 8px 0;
+            border: 2px solid #e0e0e0; border-radius: 10px; font-family: 'Poppins', sans-serif; font-size: 14px; outline: none;
+        }
+        .modal-content input:focus { border-color: var(--primary); }
+        
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            padding: 16px 24px; border-radius: 12px;
+            color: white; font-weight: 600; z-index: 3000;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            animation: slideIn 0.4s ease; max-width: 400px;
+        }
+        .toast-success { background: var(--success); }
+        .toast-error { background: var(--danger); }
+        .toast-info { background: var(--secondary); color: var(--dark); }
+        
+        @keyframes slideIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        .fade-in { animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 10px; padding: 12px 15px; }
+            .navbar .search-box { max-width: 100%; }
+            .navbar .nav-links { gap: 12px; }
+            .product-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+            .cart-item { flex-direction: column; text-align: center; }
+            .cart-item img { width: 90px; height: 90px; }
+        }
+        
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--dark); color: white; padding: 30px 25px 20px;
+            margin-top: 50px; text-align: center;
+        }
+        .footer .logo { font-size: 22px; font-weight: 800; color: var(--primary); }
+        .footer .social { margin: 15px 0; display: flex; justify-content: center; gap: 15px; }
+        .footer .social a { 
+            color: white; width: 40px; height: 40px; 
+            border-radius: 50%; display: flex; align-items: center; 
+            justify-content: center; text-decoration: none; font-size: 18px; transition: 0.3s;
+        }
+        .footer .social a:hover { transform: translateY(-3px); }
+        .footer .social a:nth-child(1) { background: var(--primary); }
+        .footer .social a:nth-child(2) { background: var(--secondary); }
+        .footer .social a:nth-child(3) { background: var(--accent); }
+        
+        /* ===== ADMIN TABS ===== */
+        .admin-tab-btn { 
+            padding: 10px 20px; border: none; background: var(--dark2); 
+            color: white; border-radius: 8px; cursor: pointer; 
+            font-family: 'Poppins', sans-serif; font-weight: 600; transition: 0.3s; margin: 0 4px;
+        }
+        .admin-tab-btn:hover, .admin-tab-btn.active { background: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a class="logo" onclick="showHome()">
+            <i class="fas fa-bolt"></i> Soumik's Zone
+        </a>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search gadgets..." onkeyup="filterProducts()">
+            <button onclick="filterProducts()"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="nav-links">
+            <a id="navUser" onclick="showSection('shop-dashboard')">
+                <span>Hello, <span id="navUserName">Sign In</span></span>
+                <span>Account <i class="fas fa-caret-down"></i></span>
+            </a>
+            <a id="navOrders" class="hidden" onclick="showOrders()">
+                <span>Returns</span>
+                <span>& Orders</span>
+            </a>
+            <a id="navCart" class="hidden" onclick="showCart()">
+                <span><i class="fas fa-shopping-cart"></i> <span id="cartCount" class="cart-badge">0</span></span>
+                <span>Cart</span>
+            </a>
+            <a id="navLoginBtn" onclick="logoutUser()">
+                <span>Hello</span>
+                <span id="loginLogoutText">Sign In</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="sub-nav" id="subNav">
+        <a onclick="showHome()"><i class="fas fa-home"></i> Home</a>
+        <a onclick="filterByCategory('Premium')">🔥 Premium</a>
+        <a onclick="filterByCategory('Gaming')">🎮 Gaming</a>
+        <a onclick="filterByCategory('Audio')">🎵 Audio</a>
+        <a onclick="filterByCategory('Wearable')">⌚ Wearables</a>
+        <a onclick="filterByCategory('Smartphone')">📱 Smartphones</a>
+        <a onclick="showCart()"><i class="fas fa-shopping-cart"></i> Cart</a>
+        <a onclick="showOrders()"><i class="fas fa-box"></i> Orders</a>
+    </div>
+
+    <div class="container">
+
+        <div id="login-menu" class="auth-box fade-in">
+            <i class="fas fa-store" style="font-size:50px; color:var(--primary);"></i>
+            <h2>Welcome to Soumik's Zone</h2>
+            <p style="color:var(--text-light); margin-bottom:20px;">India's most trusted gadget destination 🚀</p>
+            <button class="btn btn-primary" onclick="showSection('customer-login')"><i class="fas fa-user"></i> Customer Login</button>
+            <button class="btn btn-accent" onclick="showSection('admin-login')" style="margin-top:10px;"><i class="fas fa-shield-alt"></i> Admin Login</button>
+        </div>
+
+        <div id="customer-login" class="auth-box hidden">
+            <i class="fas fa-user-circle" style="font-size:50px; color:var(--primary);"></i>
+            <h3>Customer Login</h3>
+            
+            <div id="step-email">
+                <input type="email" id="u-email" placeholder="Enter your Gmail address">
+                <button class="btn btn-primary" onclick="checkEmail()">Continue <i class="fas fa-arrow-right"></i></button>
+            </div>
+            
+            <div id="step-password" class="hidden">
+                <input type="password" id="u-pass" placeholder="Enter your password">
+                <p onclick="forgotUserPassword()" style="color:var(--primary); cursor:pointer; font-size:13px; text-align:right; font-weight:600; margin-top:5px;">Forgot Password?</p>
+                <button class="btn btn-primary" onclick="loginWithPass()"><i class="fas fa-lock"></i> Login</button>
+            </div>
+
+            <div id="step-reset-pass" class="hidden">
+                <p style="color:var(--success); font-weight:600;"><i class="fas fa-envelope"></i> OTP sent for Password Reset!</p>
+                <input type="number" id="reset-otp" placeholder="Enter 4-digit OTP">
+                <input type="password" id="reset-new-pass" placeholder="Enter New Password">
+                <button class="btn btn-success" onclick="resetUserPassword()"><i class="fas fa-key"></i> Update Password</button>
+            </div>
+            
+            <div id="step-register" class="hidden">
+                <p style="color:var(--success); font-weight:600;"><i class="fas fa-envelope"></i> OTP sent for New Account!</p>
+                <input type="number" id="u-otp" placeholder="Enter 4-digit OTP">
+                <input type="text" id="new-name" placeholder="Full Name">
+                <input type="text" id="new-phone" placeholder="Phone Number">
+                <input type="text" id="new-addr" placeholder="Delivery Address">
+                <input type="password" id="new-pass" placeholder="Create Password">
+                <button class="btn btn-success" onclick="completeRegistration()"><i class="fas fa-user-plus"></i> Create Account</button>
+            </div>
+            
+            <button class="btn btn-outline btn-small" onclick="location.reload()" style="margin-top:10px; width:auto;">Back</button>
+        </div>
+
+        <div id="admin-login" class="auth-box hidden">
+            <i class="fas fa-crown" style="font-size:50px; color:var(--primary);"></i>
+            <h3>Admin Panel</h3>
+            
+            <div id="admin-login-inputs">
+                <input type="text" id="adminId" placeholder="Admin ID">
+                <input type="password" id="adminPass" placeholder="Password">
+                <p onclick="showAdminReset()" style="color:var(--primary); cursor:pointer; font-size:13px; text-align:right; font-weight:600; margin-top:5px;">Forgot Password?</p>
+                <button class="btn btn-primary" onclick="verifyAdmin()"><i class="fas fa-shield"></i> Secure Login</button>
+            </div>
+
+            <div id="admin-reset-email-step" class="hidden">
+                <p style="font-size:13px; color:var(--text-light); margin-bottom:10px;">Enter Admin Email to receive OTP</p>
+                <input type="email" id="admin-reset-email" placeholder="Admin Email Address">
+                <button class="btn btn-primary" onclick="sendAdminOTPForReset()">Send OTP <i class="fas fa-paper-plane"></i></button>
+            </div>
+
+            <div id="admin-reset-pass-step" class="hidden">
+                <p style="color:var(--success); font-weight:600; margin-bottom:10px;"><i class="fas fa-envelope"></i> OTP Sent!</p>
+                <input type="number" id="admin-reset-otp" placeholder="Enter 4-digit OTP">
+                <input type="password" id="admin-reset-new-pass" placeholder="Enter New Admin Password">
+                <button class="btn btn-success" onclick="resetAdminPassword()"><i class="fas fa-key"></i> Update Admin Password</button>
+            </div>
+
+            <button class="btn btn-outline btn-small" onclick="location.reload()" style="margin-top:10px; width:auto;">Back</button>
+        </div>
+
+        <div id="shop-dashboard" class="hidden">
+            <div class="section-title">
+                <span><i class="fas fa-bolt"></i> <span id="categoryTitle">Trending Products</span></span>
+                <span style="font-size:14px;font-weight:400;color:var(--text-light);" id="productCount">0 items</span>
+            </div>
+            <div class="product-grid" id="product-list"></div>
+        </div>
+
+        <div id="cart-view" class="hidden">
+            <div class="section-title">
+                <span><i class="fas fa-shopping-cart"></i> Your Cart</span>
+                <button class="btn btn-small btn-outline" onclick="showHome()"><i class="fas fa-arrow-left"></i> Continue Shopping</button>
+            </div>
+            <div class="cart-container">
+                <div class="cart-items" id="cart-items-list"></div>
+                <div class="cart-summary">
+                    <div class="summary-box">
+                        <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+                        <div id="cart-summary-details"></div>
+                        <button class="btn btn-primary" onclick="proceedToCheckout()" id="checkoutBtn">
+                            <i class="fas fa-lock"></i> Proceed to Buy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="checkout-view" class="hidden">
+            <div class="section-title">
+                <span><i class="fas fa-truck"></i> Checkout</span>
+                <button class="btn btn-small btn-outline" onclick="showCart()"><i class="fas fa-arrow-left"></i> Back to Cart</button>
+            </div>
+            <div style="display:flex; gap:30px; flex-wrap:wrap;">
+                <div style="flex:2; min-width:300px;">
+                    <div style="margin-bottom:25px;">
+                        <h3 style="margin-bottom:14px;"><i class="fas fa-map-marker-alt" style="color:var(--primary);"></i> Select Delivery Address</h3>
+                        <div id="address-list"></div>
+                        <button class="btn btn-small btn-outline" onclick="showAddAddressModal()">+ Add New Address</button>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom:14px;"><i class="fas fa-credit-card" style="color:var(--primary);"></i> Payment Method</h3>
+                        <div id="payment-options">
+                            <div class="payment-option selected" onclick="selectPayment(this, 'cod')">
+                                <input type="radio" name="payment" value="cod" checked>
+                                <i class="fas fa-money-bill-wave" style="color:var(--success);"></i>
+                                <span><strong>Cash on Delivery (COD)</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="flex:1; min-width:280px;">
+                    <div class="summary-box">
+                        <h3><i class="fas fa-file-invoice"></i> Pay Summary</h3>
+                        <div id="checkout-summary"></div>
+                        <button class="btn btn-success" onclick="placeOrder()" id="placeOrderBtn" style="font-size:18px; padding:18px;">
+                            <i class="fas fa-check-circle"></i> Place Order (COD)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="orders-view" class="hidden">
+            <div class="section-title">
+                <span><i class="fas fa-box"></i> Your Orders</span>
+                <button class="btn btn-small btn-outline" onclick="showHome()"><i class="fas fa-shopping-bag"></i> Shop More</button>
+            </div>
+            <div id="orders-list"></div>
+        </div>
+
+        <div id="admin-dashboard" class="hidden">
+            <div class="section-title">
+                <span><i class="fas fa-crown" style="color:var(--primary);"></i> Admin Dashboard</span>
+                <span style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="admin-tab-btn active" onclick="showAdminTab('inventory')" id="tabInventory">📦 Inventory</button>
+                    <button class="admin-tab-btn" onclick="showAdminTab('orders')" id="tabOrders">📋 Orders</button>
+                    <button class="admin-tab-btn" onclick="showAdminTab('customers')" id="tabCustomers">👥 Customers</button>
+                </span>
+            </div>
+
+            <div class="auth-box" style="max-width:100%; margin:20px 0; border-top-color:var(--primary);">
+                <h3><i class="fas fa-plus-circle" style="color:var(--primary);"></i> Add New Product</h3>
+                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:14px;">
+                    <input type="text" id="p-name" placeholder="Product Name *">
+                    <input type="number" id="p-price" placeholder="Price (₹) *">
+                    <input type="number" id="p-original" placeholder="Original Price (for discount)">
+                    <input type="text" id="p-category" placeholder="Category (Premium/Gaming/Audio/Wearable/Smartphone)">
+                </div>
+                <textarea id="p-imgs" placeholder="Image URLs (comma separated) *" rows="2" style="width:100%; padding:10px; margin-top:10px; border-radius:10px; border:2px solid #e0e0e0;"></textarea>
+                <textarea id="p-desc" placeholder="Product Description" rows="2" style="width:100%; padding:10px; margin-top:10px; border-radius:10px; border:2px solid #e0e0e0;"></textarea>
+                <button class="btn btn-success" onclick="addProduct()"><i class="fas fa-plus"></i> Add Item to Database</button>
+            </div>
+
+            <div id="admin-inventory-tab">
+                <h3 style="margin-bottom:16px;"><i class="fas fa-boxes" style="color:var(--primary);"></i> Store Inventory</h3>
+                <div class="product-grid" id="admin-prod-list"></div>
+            </div>
+
+            <div id="admin-orders-tab" class="hidden">
+                <h3 style="margin-bottom:16px;"><i class="fas fa-clipboard-list" style="color:var(--primary);"></i> All Customer Orders</h3>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th>Order ID</th><th>Customer ID</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+                        <tbody id="order-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="admin-customers-tab" class="hidden">
+                <h3 style="margin-bottom:16px;"><i class="fas fa-users" style="color:var(--primary);"></i> Registered Users</h3>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th></tr></thead>
+                        <tbody id="customer-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="address-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <i class="fas fa-map-pin" style="font-size:40px; color:var(--primary);"></i>
+            <h3>Add Delivery Address</h3>
+            <input type="text" id="addr-fullname" placeholder="Full Name *">
+            <input type="text" id="addr-phone" placeholder="Phone Number *">
+            <input type="text" id="addr-city" placeholder="City / Town *">
+            <input type="text" id="addr-line1" placeholder="Flat / House / Building *">
+            <button class="btn btn-success" onclick="saveAddress()"><i class="fas fa-check"></i> Save Address</button>
+            <button class="btn btn-outline btn-small" onclick="closeAddressModal()" style="width:auto; margin-top:10px;">Cancel</button>
+        </div>
+    </div>
+
+    <div id="order-success-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <i class="fas fa-check-circle" style="font-size:70px; color:var(--success);"></i>
+            <h3 style="color:var(--success); margin:15px 0;">🎉 Order Placed Successfully!</h3>
+            <p style="color:var(--text-light);">Your order has been confirmed.</p>
+            <div style="background:linear-gradient(135deg, #f0fff4, #f0f8ff); border-radius:14px; padding:18px; margin:18px 0; text-align:left; border:1px solid #e0f0e0;">
+                <p style="margin:4px 0;"><strong>Order ID:</strong> <span id="successOrderId" style="color:var(--accent);"></span></p>
+                <p style="margin:4px 0;"><strong>Amount to Pay:</strong> ₹<span id="successTotal"></span></p>
+                <p style="margin:4px 0;"><strong>Payment:</strong> 💵 Cash on Delivery</p>
+            </div>
+            <button class="btn btn-secondary" onclick="viewMyOrders()"><i class="fas fa-box"></i> View My Orders</button>
+            <button class="btn btn-primary" onclick="showHome()" style="margin-top:8px;"><i class="fas fa-shopping-bag"></i> Continue Shopping</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="logo"><i class="fas fa-bolt" style="color:var(--secondary);"></i> Soumik's Gadget Zone</div>
+        <p>© 2026 Soumik's Gadget Zone. All rights reserved. | Made with ❤️ in India</p>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // ==========================================
+        // 1. FIREBASE & EMAILJS CONFIGURATION
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDMGlUp0sNJZ3SrTYF5F_GaRYW0q12bgD4",
+            authDomain: "soumikstore.firebaseapp.com",
+            databaseURL: "https://soumikstore-default-rtdb.firebaseio.com",
+            projectId: "soumikstore",
+            storageBucket: "soumikstore.firebasestorage.app",
+            messagingSenderId: "1031218041804",
+            appId: "1:1031218041804:web:25fbb0123cb257b4c30369"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // NEW EMAILJS CREDENTIALS
+        const SERVICE_ID = "service_2i5u1v7"; 
+        const TEMPLATE_ID = "template_w9n81vl"; 
+        const PUBLIC_KEY = "bNTQuWNmud90javrS"; 
+        (function(){ emailjs.init(PUBLIC_KEY); })();
+
+        // ==========================================
+        // 2. STATE VARIABLES
+        // ==========================================
+        let cleanEmail = "", generatedOTP = 0, currentUser = {};
+        let cart = JSON.parse(localStorage.getItem('soumikCart')) || [];
+        let allProducts = [];
+        let currentCategory = 'all';
+        let adminPass = localStorage.getItem('soumikAdminPass') || 'admin123';
+        let adminEmailForReset = "";
+
+        // ==========================================
+        // 3. INITIALIZATION & UTILS
+        // ==========================================
+        window.onload = function() {
+            const savedUser = localStorage.getItem('soumikUser');
+            if(savedUser) {
+                currentUser = JSON.parse(savedUser);
+                enterShop();
+            }
+            loadCartCount();
+            loadProducts();
+        };
+
+        function showToast(msg, type='success') {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = `toast toast-${type}`;
+            t.innerHTML = msg;
+            c.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 3500);
+        }
+
+        // ==========================================
+        // 4. NAVIGATION
+        // ==========================================
+        function showSection(id) {
+            ['login-menu','customer-login','admin-login','shop-dashboard','cart-view','checkout-view','orders-view','admin-dashboard']
+                .forEach(s => document.getElementById(s).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function showHome() {
+            showSection('shop-dashboard');
+            currentCategory = 'all';
+            document.getElementById('categoryTitle').innerText = 'Trending Products';
+            renderProducts(allProducts);
+        }
+
+        // ==========================================
+        // 5. EMAILJS REAL-TIME OTP FUNCTION
+        // ==========================================
+        function sendEmailOTP(targetEmail) {
+            generatedOTP = Math.floor(1000 + Math.random() * 9000); 
+            
+            const templateParams = {
+                email: targetEmail,
+                passcode: generatedOTP 
+            };
+
+            emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams)
+            .then(() => {
+                showToast('OTP sent successfully to ' + targetEmail + ' 📧', 'success');
+            })
+            .catch((error) => {
+                console.error("EmailJS Error:", error);
+                showToast('Email Error. Backup OTP is: ' + generatedOTP, 'info'); // Backup incase EmailJS limit reached
+            }); 
+        }
+
+        // ==========================================
+        // 6. CUSTOMER AUTHENTICATION (WITH OTP)
+        // ==========================================
+        function checkEmail() {
+            const rawEmail = document.getElementById('u-email').value.trim();
+            if(!rawEmail.includes('@')) return showToast('Invalid email address!', 'error');
+            cleanEmail = rawEmail.toLowerCase().replace(/\./g, ',');
+            
+            db.ref('users/' + cleanEmail).once('value').then((snap) => {
+                document.getElementById('step-email').classList.add('hidden');
+                if(snap.exists()) {
+                    currentUser = snap.val();
+                    document.getElementById('step-password').classList.remove('hidden');
+                } else {
+                    // NEW USER: SEND OTP
+                    sendEmailOTP(rawEmail);
+                    document.getElementById('step-register').classList.remove('hidden');
+                }
+            });
+        }
+
+        function loginWithPass() {
+            if(document.getElementById('u-pass').value === currentUser.password) {
+                localStorage.setItem('soumikUser', JSON.stringify(currentUser));
+                showToast('Welcome back, ' + currentUser.name + '! 🎉', 'success');
+                enterShop();
+            } else { showToast('Wrong password!', 'error'); }
+        }
+
+        // USER FORGOT PASSWORD: SEND OTP
+        function forgotUserPassword() {
+            const rawEmail = document.getElementById('u-email').value.trim();
+            sendEmailOTP(rawEmail);
+            document.getElementById('step-password').classList.add('hidden');
+            document.getElementById('step-reset-pass').classList.remove('hidden');
+        }
+
+        function resetUserPassword() {
+            if(document.getElementById('reset-otp').value != generatedOTP) return showToast('Wrong OTP!', 'error');
+            const newPass = document.getElementById('reset-new-pass').value;
+            
+            if(newPass.length < 6) return showToast('Password must be 6+ chars', 'error');
+
+            db.ref('users/' + cleanEmail + '/password').set(newPass).then(() => {
+                showToast('Password updated! Logging in...', 'success');
+                currentUser.password = newPass;
+                localStorage.setItem('soumikUser', JSON.stringify(currentUser));
+                enterShop();
+            });
+        }
+
+        function completeRegistration() {
+            if(document.getElementById('u-otp').value != generatedOTP) return showToast('Wrong OTP!', 'error');
+            const name = document.getElementById('new-name').value;
+            const phone = document.getElementById('new-phone').value;
+            const pass = document.getElementById('new-pass').value;
+            const addr = document.getElementById('new-addr').value;
+            
+            if(!name || pass.length < 6) return showToast('Valid Name and Password (6+ chars) required', 'error');
+
+            const userData = {
+                name, phone, address: addr, password: pass, email: cleanEmail,
+                addresses: [{ id: 'addr_' + Date.now(), fullname: name, phone: phone, line1: addr, city: 'Kolkata', isDefault: true }]
+            };
+            
+            db.ref('users/' + cleanEmail).set(userData).then(() => {
+                localStorage.setItem('soumikUser', JSON.stringify(userData));
+                currentUser = userData;
+                showToast('Account Created! Welcome! 🎉', 'success');
+                enterShop();
+            });
+        }
+
+        function enterShop() {
+            document.getElementById('login-menu').classList.add('hidden');
+            document.getElementById('customer-login').classList.add('hidden');
+            if(currentUser.name) document.getElementById('navUserName').innerText = currentUser.name.split(' ')[0];
+            document.getElementById('loginLogoutText').innerText = 'Sign Out';
+            document.getElementById('navOrders').classList.remove('hidden');
+            document.getElementById('navCart').classList.remove('hidden');
+            showHome();
+        }
+
+        function logoutUser() {
+            if(currentUser && currentUser.name) {
+                localStorage.removeItem('soumikUser');
+                location.reload();
+            } else { showSection('customer-login'); }
+        }
+
+        // ==========================================
+        // 7. ADMIN AUTH & PASSWORD RESET
+        // ==========================================
+        function verifyAdmin() {
+            if(document.getElementById('adminId').value === 'admin' && document.getElementById('adminPass').value === adminPass) { 
+                showSection('admin-dashboard');
+                showAdminTab('inventory');
+                showToast('Welcome Admin!', 'success');
+            } else { showToast('Invalid Admin Credentials', 'error'); }
+        }
+
+        function showAdminReset() {
+            document.getElementById('admin-login-inputs').classList.add('hidden');
+            document.getElementById('admin-reset-email-step').classList.remove('hidden');
+        }
+
+        // ADMIN FORGOT PASSWORD: SEND OTP
+        function sendAdminOTPForReset() {
+            adminEmailForReset = document.getElementById('admin-reset-email').value.trim();
+            if(!adminEmailForReset.includes('@')) return showToast('Enter valid admin email!', 'error');
+            
+            sendEmailOTP(adminEmailForReset);
+            document.getElementById('admin-reset-email-step').classList.add('hidden');
+            document.getElementById('admin-reset-pass-step').classList.remove('hidden');
+        }
+
+        function resetAdminPassword() {
+            const otp = document.getElementById('admin-reset-otp').value;
+            const newPass = document.getElementById('admin-reset-new-pass').value;
+            
+            if(otp != generatedOTP) return showToast('Wrong OTP!', 'error');
+            if(newPass.length < 6) return showToast('Password must be at least 6 characters', 'error');
+            
+            adminPass = newPass;
+            localStorage.setItem('soumikAdminPass', adminPass);
+            showToast('Admin Password updated successfully!', 'success');
+            
+            document.getElementById('admin-reset-pass-step').classList.add('hidden');
+            document.getElementById('admin-login-inputs').classList.remove('hidden');
+            document.getElementById('adminPass').value = '';
+        }
+
+        // ==========================================
+        // 8. SHOP & PRODUCTS (LOAD FROM FIREBASE)
+        // ==========================================
+        function loadProducts() {
+            db.ref('products').on('value', snap => {
+                allProducts = [];
+                if(snap.exists()) {
+                    snap.forEach(child => {
+                        let p = child.val();
+                        p.id = child.key;
+                        allProducts.push(p);
+                    });
+                }
+                renderProducts(allProducts);
+                if(!document.getElementById('admin-dashboard').classList.contains('hidden')) {
+                    renderAdminProducts();
+                }
+            });
+        }
+
+        function renderProducts(products) {
+            const grid = document.getElementById('product-list');
+            grid.innerHTML = '';
+            document.getElementById('productCount').innerText = `${products.length} items`;
+            
+            products.forEach(p => {
+                let imgHtml = p.imgs ? `<img src="${p.imgs.split(',')[0]}" alt="img">` : '';
+                grid.innerHTML += `
+                    <div class="card">
+                        <div class="image-slider">${imgHtml}</div>
+                        <div class="card-body">
+                            <h3>${p.name}</h3>
+                            <div class="price">₹${p.price} <span class="original">₹${p.original || ''}</span></div>
+                            <button class="btn btn-primary btn-small" onclick="addToCart('${p.id}')">Add to Cart</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            renderProducts(allProducts.filter(p => p.name && p.name.toLowerCase().includes(query)));
+        }
+
+        function filterByCategory(cat) {
+            document.getElementById('categoryTitle').innerText = cat + ' Products';
+            renderProducts(allProducts.filter(p => p.category && p.category.toLowerCase() === cat.toLowerCase()));
+            showSection('shop-dashboard');
+        }
+
+        // ==========================================
+        // 9. CART LOGIC
+        // ==========================================
+        function loadCartCount() {
+            document.getElementById('cartCount').innerText = cart.length;
+        }
+
+        function addToCart(id) {
+            cart.push(id);
+            localStorage.setItem('soumikCart', JSON.stringify(cart));
+            loadCartCount();
+            showToast('Item added to cart!', 'success');
+        }
+
+        function showCart() {
+            if(!currentUser || !currentUser.name) return showToast('Please login first!', 'error');
+            showSection('cart-view');
+            const list = document.getElementById('cart-items-list');
+            const summary = document.getElementById('cart-summary-details');
+            list.innerHTML = '';
+            
+            if(cart.length === 0) {
+                list.innerHTML = '<p>Your cart is empty.</p>';
+                summary.innerHTML = '<p>Total: ₹0</p>';
+                document.getElementById('checkoutBtn').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('checkoutBtn').style.display = 'block';
+            let total = 0, counts = {};
+            cart.forEach(id => counts[id] = (counts[id] || 0) + 1);
+
+            for(let id in counts) {
+                let p = allProducts.find(x => x.id === id);
+                if(p) {
+                    let qty = counts[id];
+                    total += Number(p.price) * qty;
+                    let img = p.imgs ? p.imgs.split(',')[0] : '';
+                    list.innerHTML += `
+                        <div class="cart-item">
+                            <img src="${img}">
+                            <div class="cart-item-info">
+                                <h4>${p.name}</h4><p>Qty: ${qty}</p>
+                                <div class="price">₹${Number(p.price) * qty}</div>
+                            </div>
+                            <button class="btn btn-danger btn-small" onclick="removeFromCart('${id}')">Remove</button>
+                        </div>
+                    `;
+                }
+            }
+            summary.innerHTML = `<div class="summary-row total"><span>Total:</span><span>₹${total}</span></div>`;
+            localStorage.setItem('checkoutTotal', total);
+        }
+
+        function removeFromCart(id) {
+            let index = cart.indexOf(id);
+            if(index > -1) {
+                cart.splice(index, 1);
+                localStorage.setItem('soumikCart', JSON.stringify(cart));
+                loadCartCount();
+                showCart();
+            }
+        }
+
+        // ==========================================
+        // 10. CHECKOUT & ORDERS (SAVE TO FIREBASE)
+        // ==========================================
+        function proceedToCheckout() {
+            showSection('checkout-view');
+            const addrList = document.getElementById('address-list');
+            addrList.innerHTML = '';
+            if(currentUser.addresses) {
+                currentUser.addresses.forEach((addr, i) => {
+                    addrList.innerHTML += `
+                        <div class="address-card ${i===0?'selected':''}">
+                            <div class="name">${addr.fullname}</div>
+                            <div class="addr">${addr.line1}, ${addr.city}</div>
+                            <div class="phone">${addr.phone}</div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('checkout-summary').innerHTML = 
+                `<div class="summary-row total"><span>To Pay:</span><span>₹${localStorage.getItem('checkoutTotal')}</span></div>`;
+        }
+
+        function placeOrder() {
+            let total = localStorage.getItem('checkoutTotal') || 0;
+            let orderId = 'ORD' + Math.floor(100000 + Math.random() * 900000);
+            
+            let orderData = {
+                orderId: orderId,
+                userId: currentUser.email,
+                items: cart,
+                total: total,
+                status: 'Placed',
+                date: new Date().toLocaleDateString()
+            };
+            
+            db.ref('orders').push(orderData).then(() => {
+                document.getElementById('checkout-view').classList.add('hidden');
+                document.getElementById('order-success-modal').classList.remove('hidden');
+                document.getElementById('successOrderId').innerText = orderId;
+                document.getElementById('successTotal').innerText = total;
+                
+                cart = [];
+                localStorage.removeItem('soumikCart');
+                loadCartCount();
+            });
+        }
+
+        function showOrders() {
+            if(!currentUser || !currentUser.name) return showToast('Please login first!', 'error');
+            showSection('orders-view');
+            const list = document.getElementById('orders-list');
+            list.innerHTML = 'Loading your orders...';
+            
+            db.ref('orders').orderByChild('userId').equalTo(currentUser.email).once('value', snap => {
+                list.innerHTML = '';
+                if(!snap.exists()) { list.innerHTML = '<p>No orders found.</p>'; return; }
+                
+                let ordersArr = Object.values(snap.val()).reverse();
+                ordersArr.forEach(o => {
+                    list.innerHTML += `
+                        <div class="order-card">
+                            <div class="order-header">
+                                <strong>Order ID: ${o.orderId}</strong>
+                                <span class="order-status status-placed">${o.status}</span>
+                            </div>
+                            <p>Date: ${o.date} | Items: ${o.items.length} | Total: <strong style="color:var(--accent)">₹${o.total}</strong></p>
+                        </div>
+                    `;
+                });
+            });
+        }
+        
+        function viewMyOrders() {
+            document.getElementById('order-success-modal').classList.add('hidden');
+            showOrders();
+        }
+
+        function showAddAddressModal() { document.getElementById('address-modal').classList.remove('hidden'); }
+        function closeAddressModal() { document.getElementById('address-modal').classList.add('hidden'); }
+        
+        function saveAddress() {
+            let fullname = document.getElementById('addr-fullname').value;
+            let line1 = document.getElementById('addr-line1').value;
+            if(!fullname || !line1) return showToast('Fill required fields!', 'error');
+            
+            let newAddr = { id: 'addr_'+Date.now(), fullname, phone: document.getElementById('addr-phone').value, line1, city: document.getElementById('addr-city').value };
+            if(!currentUser.addresses) currentUser.addresses = [];
+            currentUser.addresses.push(newAddr);
+            
+            db.ref('users/' + cleanEmail + '/addresses').set(currentUser.addresses).then(() => {
+                localStorage.setItem('soumikUser', JSON.stringify(currentUser));
+                showToast('Address added!', 'success');
+                closeAddressModal();
+                proceedToCheckout(); // re-render addresses
+            });
+        }
+
+        function selectPayment(element, method) {
+            document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        // ==========================================
+        // 11. ADMIN DASHBOARD & ADD PRODUCT
+        // ==========================================
+        function showAdminTab(tabId) {
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab' + tabId.charAt(0).toUpperCase() + tabId.slice(1)).classList.add('active');
+            
+            ['inventory', 'orders', 'customers'].forEach(t => document.getElementById('admin-'+t+'-tab').classList.add('hidden'));
+            document.getElementById('admin-'+tabId+'-tab').classList.remove('hidden');
+            
+            if(tabId === 'inventory') renderAdminProducts();
+            if(tabId === 'orders') loadAdminOrders();
+            if(tabId === 'customers') loadAdminCustomers();
+        }
+
+        function addProduct() {
+            let name = document.getElementById('p-name').value;
+            let price = document.getElementById('p-price').value;
+            let original = document.getElementById('p-original').value;
+            let category = document.getElementById('p-category').value;
+            let imgs = document.getElementById('p-imgs').value;
+            let desc = document.getElementById('p-desc').value;
+
+            if(!name || !price || !imgs) return showToast('Name, Price, and Image are required!', 'error');
+
+            let newRef = db.ref('products').push();
+            newRef.set({ name, price, original, category, imgs, desc }).then(() => {
+                showToast('Product Successfully Added to Database!', 'success');
+                document.getElementById('p-name').value = '';
+                document.getElementById('p-price').value = '';
+                document.getElementById('p-imgs').value = '';
+                document.getElementById('p-original').value = '';
+                document.getElementById('p-desc').value = '';
+            });
+        }
+
+        function renderAdminProducts() {
+            const grid = document.getElementById('admin-prod-list');
+            grid.innerHTML = '';
+            allProducts.forEach(p => {
+                let img = p.imgs ? p.imgs.split(',')[0] : '';
+                grid.innerHTML += `
+                    <div class="card" style="padding:15px; text-align:center;">
+                        <img src="${img}" style="height:100px; object-fit:contain; margin-bottom:10px;">
+                        <h4>${p.name}</h4>
+                        <p style="color:var(--accent); font-weight:bold;">₹${p.price}</p>
+                        <button class="btn btn-danger btn-small" onclick="deleteProduct('${p.id}')">Delete</button>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteProduct(id) {
+            if(confirm("Are you sure you want to delete this product?")) {
+                db.ref('products/' + id).remove().then(() => showToast('Product Deleted', 'success'));
+            }
+        }
+
+        function loadAdminOrders() {
+            db.ref('orders').once('value', snap => {
+                const tbody = document.getElementById('order-table');
+                tbody.innerHTML = '';
+                if(snap.exists()) {
+                    Object.values(snap.val()).forEach(o => {
+                        tbody.innerHTML += `<tr><td>${o.orderId}</td><td>${o.userId.replace(',', '.')}</td><td>₹${o.total}</td><td><span class="status-placed">${o.status}</span></td><td>${o.date}</td></tr>`;
+                    });
+                }
+            });
+        }
+
+        function loadAdminCustomers() {
+            db.ref('users').once('value', snap => {
+                const tbody = document.getElementById('customer-table');
+                tbody.innerHTML = '';
+                if(snap.exists()) {
+                    Object.values(snap.val()).forEach(u => {
+                        tbody.innerHTML += `<tr><td>${u.name}</td><td>${u.email.replace(',', '.')}</td><td>${u.phone}</td><td>${u.address}</td></tr>`;
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>
